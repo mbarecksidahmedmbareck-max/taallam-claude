@@ -1,0 +1,26 @@
+{
+  "name": "تعلم كلود",
+  "short_name": "تعلم كلود",
+  "description": "منصة تعليمية ذكية لتعلم كلود والذكاء الاصطناعي بالعربية",
+  "start_url": "./تعلم-كلود.html",
+  "display": "standalone",
+  "background_color": "#0a1628",
+  "theme_color": "#1e6fff",
+  "orientation": "portrait",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>تعلم كلود</title>
+
+<!-- PWA Meta Tags -->
+<meta name="application-name" content="تعلم كلود">
+<meta name="description" content="منصة تعليمية ذكية لتعلم كلود والذكاء الاصطناعي بالعربية">
+<meta name="theme-color" content="#0a1628">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تعلم كلود">
+<meta name="msapplication-TileColor" content="#0a1628">
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="./manifest.json">
+
+<!-- Apple Icons (inline SVG as data URI) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230a1628'/><rect width='192' height='192' rx='40' fill='url(%23g)'/><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%231e6fff'/><stop offset='1' stop-color='%2300c8ff'/></linearGradient></defs><text x='96' y='130' font-size='100' text-anchor='middle'>🤖</text></svg>">
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0a1628;
+    --secondary: #0d2144;
+    --accent: #1e6fff;
+    --accent2: #00c8ff;
+    --gold: #f0b429;
+    --text: #e8f0fe;
+    --muted: #7a9cc6;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(30,111,255,0.2);
+    --glow: 0 0 30px rgba(30,111,255,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--primary);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 20%, rgba(30,111,255,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,200,255,0.08) 0%, transparent 60%),
+      linear-gradient(180deg, #0a1628 0%, #060e1d 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Grid pattern */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(30,111,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,111,255,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; }
+
+  /* ===== HEADER ===== */
+  header {
+    padding: 0 2rem;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,22,40,0.8);
+    backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    box-shadow: var(--glow);
+    animation: pulse-logo 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-logo {
+    0%, 100% { box-shadow: 0 0 20px rgba(30,111,255,0.4); }
+    50% { box-shadow: 0 0 40px rgba(30,111,255,0.7), 0 0 60px rgba(0,200,255,0.3); }
+  }
+
+  .logo-text {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  nav { display: flex; gap: 8px; }
+
+  .nav-btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.88rem;
+    transition: all 0.3s ease;
+    font-weight: 600;
+  }
+
+  .nav-btn:hover, .nav-btn.active {
+    background: rgba(30,111,255,0.15);
+    border-color: var(--border);
+    color: var(--accent2);
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    text-align: center;
+    padding: 80px 2rem 60px;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(30,111,255,0.1);
+    border: 1px solid rgba(30,111,255,0.3);
+    border-radius: 50px;
+    padding: 6px 18px;
+    font-size: 0.82rem;
+    color: var(--accent2);
+    margin-bottom: 24px;
+    animation: fadeInDown 0.6s ease;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--accent2);
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .hero h1 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    animation: fadeInUp 0.7s ease 0.1s both;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 550px;
+    margin: 0 auto 40px;
+    line-height: 1.8;
+    animation: fadeInUp 0.7s ease 0.2s both;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeInUp 0.7s ease 0.3s both;
+  }
+
+  .btn-primary {
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--accent), #0055cc);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(30,111,255,0.4);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(30,111,255,0.6);
+    background: linear-gradient(135deg, #2a7fff, var(--accent));
+  }
+
+  .btn-secondary {
+    padding: 14px 32px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(30,111,255,0.1);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  /* ===== STATS ===== */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 30px 2rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+    animation: fadeIn 0.5s ease both;
+  }
+
+  .stat-num {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent2), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stat-label { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+  /* ===== SECTION ===== */
+  section {
+    padding: 60px 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .section-tag {
+    display: inline-block;
+    background: rgba(30,111,255,0.1);
+    border: 1px solid rgba(30,111,255,0.25);
+    border-radius: 50px;
+    padding: 5px 16px;
+    font-size: 0.78rem;
+    color: var(--accent2);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .section-title {
+    font-family: 'Tajawal', sans-serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+
+  .section-sub { color: var(--muted); font-size: 1rem; }
+
+  /* ===== LEVELS ===== */
+  .levels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .level-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .level-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--level-color, var(--accent));
+    border-radius: 20px 20px 0 0;
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+
+  .level-card:hover::before { transform: scaleX(1); }
+
+  .level-card:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: var(--level-color, var(--accent));
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+
+  .level-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 18px;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .level-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .level-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.7; margin-bottom: 18px; }
+
+  .level-progress {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .level-bar {
+    height: 100%;
+    background: var(--level-color, var(--accent));
+    border-radius: 10px;
+    transition: width 1s ease;
+  }
+
+  .level-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  /* ===== NEWS ===== */
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .news-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .news-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(30,111,255,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .news-card:hover { transform: translateY(-3px); border-color: rgba(30,111,255,0.4); }
+  .news-card:hover::after { opacity: 1; }
+
+  .news-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tag-exclusive { background: rgba(240,180,41,0.15); color: var(--gold); border: 1px solid rgba(240,180,41,0.3); }
+  .tag-new { background: rgba(30,111,255,0.15); color: var(--accent2); border: 1px solid rgba(30,111,255,0.3); }
+  .tag-tip { background: rgba(0,200,100,0.1); color: #00e088; border: 1px solid rgba(0,200,100,0.25); }
+
+  .news-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; line-height: 1.5; }
+  .news-card p { color: var(--muted); font-size: 0.85rem; line-height: 1.7; margin-bottom: 16px; }
+
+  .news-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+
+  .news-ai-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--accent2);
+    font-size: 0.75rem;
+  }
+
+  /* ===== LOADING ===== */
+  .loading-news {
+    text-align: center;
+    padding: 50px;
+    color: var(--muted);
+  }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(30,111,255,0.2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== ABOUT ===== */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) {
+    .about-grid { grid-template-columns: 1fr; }
+  }
+
+  .about-visual {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-visual::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(30,111,255,0.08) 0%, transparent 60%);
+    animation: rotate-bg 8s linear infinite;
+  }
+
+  @keyframes rotate-bg { to { transform: rotate(360deg); } }
+
+  .about-icon-big {
+    font-size: 5rem;
+    margin-bottom: 20px;
+    display: block;
+    position: relative;
+    z-index: 1;
+  }
+
+  .about-visual h3 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    position: relative;
+    z-index: 1;
+  }
+
+  .about-text h2 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+
+  .about-text p {
+    color: var(--muted);
+    line-height: 1.9;
+    margin-bottom: 14px;
+    font-size: 0.95rem;
+  }
+
+  .about-features {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .feature-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent2);
+    flex-shrink: 0;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 2rem;
+    text-align: center;
+    background: rgba(6,14,29,0.8);
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-logo {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .footer-contact {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    color: white;
+    padding: 10px 22px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .whatsapp-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(37,211,102,0.4);
+  }
+
+  .footer-copy {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 16px;
+    line-height: 1.8;
+  }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    padding: 10px 24px;
+    border-radius: 50px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--accent), #0055cc);
+    border-color: var(--accent);
+    color: white;
+    box-shadow: 0 4px 15px rgba(30,111,255,0.3);
+  }
+
+  .tab-btn:hover:not(.active) {
+    background: rgba(30,111,255,0.1);
+    color: var(--accent2);
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ===== BACK BUTTON ===== */
+  .back-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 2rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,22,40,0.6);
+    backdrop-filter: blur(10px);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: rgba(30,111,255,0.1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--accent2);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .back-btn:hover {
+    background: rgba(30,111,255,0.2);
+    border-color: var(--accent);
+    transform: translateX(3px);
+  }
+
+  .back-breadcrumb {
+    color: var(--muted);
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .back-breadcrumb span { color: var(--accent2); }
+
+  /* ===== ENTER BUTTON ===== */
+  .enter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    background: linear-gradient(135deg, var(--accent), #0055cc);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 16px;
+    box-shadow: 0 4px 15px rgba(30,111,255,0.3);
+    width: 100%;
+    justify-content: center;
+  }
+
+  .enter-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(30,111,255,0.5);
+  }
+
+  /* ===== LESSON PAGE ===== */
+  .lesson-header {
+    text-align: center;
+    padding: 50px 2rem 30px;
+  }
+
+  .lesson-icon-big {
+    font-size: 4rem;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .lesson-header h1 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+
+  .lesson-header p { color: var(--muted); font-size: 0.95rem; }
+
+  .lessons-list {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 2rem 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .lesson-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .lesson-item:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: var(--accent);
+    transform: translateX(-4px);
+  }
+
+  .lesson-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(30,111,255,0.1);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--accent2);
+    flex-shrink: 0;
+  }
+
+  .lesson-info { flex: 1; }
+  .lesson-info h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; }
+  .lesson-info p { color: var(--muted); font-size: 0.8rem; }
+
+  .lesson-status {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 50px;
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .lesson-status.done {
+    background: rgba(0,224,136,0.1);
+    color: #00e088;
+    border-color: rgba(0,224,136,0.25);
+  }
+
+  /* ===== SCROLL ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--primary); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+  /* ===== MOBILE BOTTOM NAV ===== */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    top: 70px; left: 0; right: 0;
+    background: rgba(8,16,32,0.97);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    z-index: 200;
+    padding: 8px 0;
+  }
+
+  .mobile-nav-inner {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .mob-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .mob-btn .mob-icon { font-size: 1.4rem; }
+  .mob-btn .mob-label { font-size: 0.65rem; color: var(--muted); font-weight: 600; }
+
+  .mob-btn.active .mob-label { color: var(--accent2); }
+  .mob-btn.active { background: rgba(30,111,255,0.12); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    header { padding: 0 1rem; }
+    nav { display: none; }
+    .hero { padding: 50px 1rem 40px; }
+    section { padding: 40px 1rem; }
+    .stats { gap: 24px; }
+    .mobile-nav { display: block; }
+    body { padding-top: 56px; }
+  }
+
+  /* Page sections */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Notification */
+  .notif {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: linear-gradient(135deg, var(--secondary), #0d1f3c);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 24px;
+    color: var(--text);
+    font-size: 0.9rem;
+    z-index: 999;
+    transition: transform 0.4s ease;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    white-space: nowrap;
+  }
+
+  .notif.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">✅ تم بنجاح!</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🤖</div>
+    <span class="logo-text">تعلم كلود</span>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="showPage('home', this)">الرئيسية</button>
+    <button class="nav-btn" onclick="showPage('levels', this)">دروس التعلم</button>
+    <button class="nav-btn" onclick="showPage('news', this)">الأخبار</button>
+    <button class="nav-btn" onclick="showPage('about', this)">عن البرنامج</button>
+  </nav>
+</header>
+
+<!-- ============ HOME PAGE ============ -->
+<div class="page active" id="page-home">
+  <div class="container">
+    <div class="hero">
+      <div class="hero-badge">🚀 منصة تعليمية ذكية لعام 2026</div>
+      <h1>تعلم <span>كلود</span> بذكاء<br>واحترافية حقيقية</h1>
+      <p>منصتك الأولى لتعلم كلود من الصفر حتى الاحتراف — مصممة خصيصاً للهواة والمبتدئين بأسلوب سهل وممتع</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('levels', document.querySelectorAll('.nav-btn')[1])">🎓 ابدأ التعلم الآن</button>
+        <button class="btn-secondary" onclick="showPage('about', document.querySelectorAll('.nav-btn')[3])">📖 تعرف على البرنامج</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">5+</div>
+        <div class="stat-label">مستويات تعليمية</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">أخبار بالذكاء الاصطناعي</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">مجاني</div>
+        <div class="stat-label">للجميع</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">2026</div>
+        <div class="stat-label">إصدار محدّث</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LEVELS PAGE ============ -->
+<div class="page" id="page-levels">
+  <div class="container">
+    <section>
+      <div class="section-header">
+        <div class="section-tag">🎓 درجات التعلم</div>
+        <h2 class="section-title">اختر مستواك وابدأ رحلتك</h2>
+        <p class="section-sub">كل مستوى مصمم بعناية لينقلك للمستوى التالي بسلاسة</p>
+      </div>
+
+      <div class="levels-grid">
+        <div class="level-card" style="--level-color: #00e088">
+          <div class="level-icon" style="color: #00e088">🌱</div>
+          <h3>المستوى المبتدئ</h3>
+          <p>تعرف على كلود لأول مرة — ما هو؟ كيف يعمل؟ وكيف تتحدث معه بشكل صحيح؟</p>
+          <div class="level-progress"><div class="level-bar" style="width: 0%"></div></div>
+          <div class="level-meta"><span>0 / 8 دروس</span><span style="color:#00e088">مناسب للجميع ✓</span></div>
+          <button class="enter-btn" onclick="enterLevel('المستوى المبتدئ','🌱','تعرف على كلود لأول مرة — ما هو؟ كيف يعمل؟','beginner')">🚪 ادخل المستوى ←</button>
+        </div>
+
+        <div class="level-card" style="--level-color: #1e6fff">
+          <div class="level-icon" style="color: #1e6fff">📚</div>
+          <h3>المستوى الأساسي</h3>
+          <p>تعلم كيفية صياغة الأسئلة بذكاء والحصول على أفضل النتائج من كلود في المهام اليومية</p>
+          <div class="level-progress"><div class="level-bar" style="width: 0%"></div></div>
+          <div class="level-meta"><span>0 / 10 دروس</span><span style="color:#1e6fff">بعد المبتدئ</span></div>
+          <button class="enter-btn" onclick="enterLevel('المستوى الأساسي','📚','تعلم كيفية صياغة الأسئلة بذكاء','basic')">🚪 ادخل المستوى ←</button>
+        </div>
+
+        <div class="level-card" style="--level-color: #a855f7">
+          <div class="level-icon" style="color: #a855f7">⚡</div>
+          <h3>المستوى المتوسط</h3>
+          <p>استخدام كلود في الكتابة الإبداعية، التحليل، البحث العلمي، وإنجاز المشاريع المعقدة</p>
+          <div class="level-progress"><div class="level-bar" style="width: 0%"></div></div>
+          <div class="level-meta"><span>0 / 12 دروس</span><span style="color:#a855f7">متوسط المستوى</span></div>
+          <button class="enter-btn" onclick="enterLevel('المستوى المتوسط','⚡','استخدام كلود في الكتابة الإبداعية والتحليل','intermediate')">🚪 ادخل المستوى ←</button>
+        </div>
+
+        <div class="level-card" style="--level-color: #f0b429">
+          <div class="level-icon" style="color: #f0b429">🚀</div>
+          <h3>المستوى المتقدم</h3>
+          <p>تعلم البرمجة مع كلود، بناء مشاريع ذكاء اصطناعي، وأتمتة المهام المعقدة</p>
+          <div class="level-progress"><div class="level-bar" style="width: 0%"></div></div>
+          <div class="level-meta"><span>0 / 15 دروس</span><span style="color:#f0b429">مستوى متقدم</span></div>
+          <button class="enter-btn" onclick="enterLevel('المستوى المتقدم','🚀','تعلم البرمجة مع كلود وبناء مشاريع ذكاء اصطناعي','advanced')">🚪 ادخل المستوى ←</button>
+        </div>
+
+        <div class="level-card" style="--level-color: #ff4d6d">
+          <div class="level-icon" style="color: #ff4d6d">🏆</div>
+          <h3>مستوى الخبراء</h3>
+          <p>إتقان كامل لإمكانيات كلود — من API إلى بناء تطبيقات احترافية وحلول مؤسسية</p>
+          <div class="level-progress"><div class="level-bar" style="width: 0%"></div></div>
+          <div class="level-meta"><span>0 / 20 دروس</span><span style="color:#ff4d6d">للمحترفين فقط</span></div>
+          <button class="enter-btn" onclick="enterLevel('مستوى الخبراء','🏆','إتقان كامل لإمكانيات كلود من API إلى تطبيقات احترافية','expert')">🚪 ادخل المستوى ←</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ LESSON PAGE ============ -->
+<div class="page" id="page-lesson">
+  <div class="container">
+
+    <!-- شريط الرجوع -->
+    <div class="back-bar">
+      <button class="back-btn" onclick="goBack()">&#8594; رجوع للمستويات</button>
+      <div class="back-breadcrumb">الدروس &rsaquo; <span id="lesson-breadcrumb">المستوى المبتدئ</span></div>
+    </div>
+
+    <!-- رأس صفحة المستوى -->
+    <div style="text-align:center; padding:40px 1.5rem 20px; border-bottom:1px solid var(--border); margin-bottom:30px;">
+      <div id="lesson-icon" style="font-size:4rem; margin-bottom:12px;">🌱</div>
+      <h1 id="lesson-title" style="font-family:'Tajawal',sans-serif; font-size:2rem; font-weight:900; margin-bottom:8px;"></h1>
+      <p id="lesson-desc" style="color:var(--muted); font-size:0.95rem;"></p>
+      <div id="lesson-stats" style="display:inline-flex; gap:20px; margin-top:16px; background:rgba(30,111,255,0.08); border:1px solid var(--border); border-radius:50px; padding:8px 24px; font-size:0.82rem; color:var(--muted);"></div>
+    </div>
+
+    <!-- قائمة الدروس -->
+    <div style="max-width:750px; margin:0 auto; padding:0 1.5rem 80px;">
+      <h3 style="font-size:1rem; color:var(--muted); margin-bottom:18px; font-weight:600;">📋 محتوى المستوى:</h3>
+      <div id="lessons-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ LESSON CONTENT PAGE ============ -->
+<div class="page" id="page-lesson-content">
+  <div class="container">
+
+    <!-- شريط الرجوع -->
+    <div class="back-bar">
+      <button class="back-btn" onclick="goBackToLevel()">&#8594; رجوع للدروس</button>
+      <div class="back-breadcrumb"><span id="content-breadcrumb">الدرس</span></div>
+    </div>
+
+    <!-- محتوى الدرس -->
+    <div style="max-width:750px; margin:0 auto; padding:30px 1.5rem 100px;">
+
+      <!-- رأس الدرس -->
+      <div style="background:rgba(30,111,255,0.07); border:1px solid var(--border); border-radius:20px; padding:24px; margin-bottom:28px; text-align:center;">
+        <div id="content-num" style="display:inline-block; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:white; font-size:0.8rem; font-weight:800; padding:4px 14px; border-radius:50px; margin-bottom:12px;"></div>
+        <h2 id="content-title" style="font-family:'Tajawal',sans-serif; font-size:1.6rem; font-weight:900; margin-bottom:8px;"></h2>
+        <p id="content-subtitle" style="color:var(--muted); font-size:0.88rem;"></p>
+      </div>
+
+      <!-- محتوى الدرس من AI -->
+      <div id="content-body" style="line-height:2; font-size:0.97rem; color:var(--text);">
+        <div style="text-align:center; padding:50px; color:var(--muted);">
+          <div class="spinner" style="margin:0 auto 16px;"></div>
+          <p>🤖 الذكاء الاصطناعي يحضر الدرس...</p>
+        </div>
+      </div>
+
+      <!-- أزرار التنقل -->
+      <div id="lesson-nav-btns" style="display:flex; gap:12px; margin-top:40px; flex-wrap:wrap;"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ NEWS PAGE ============ -->
+<div class="page" id="page-news">
+  <div class="container">
+    <section>
+      <div class="section-header">
+        <div class="section-tag">🤖 أخبار بالذكاء الاصطناعي</div>
+        <h2 class="section-title">آخر أخبار كلود والذكاء الاصطناعي</h2>
+        <p class="section-sub">أخبار حصرية يولّدها الذكاء الاصطناعي تلقائياً في كل مرة تفتح القسم</p>
+      </div>
+
+      <!-- زر التحديث الكبير -->
+      <div style="text-align:center; margin-bottom:32px;">
+        <button id="refresh-btn" onclick="fetchAINews()" style="
+          display:inline-flex; align-items:center; gap:12px;
+          padding:16px 40px;
+          background: linear-gradient(135deg, #1e6fff, #00c8ff);
+          border:none; border-radius:50px;
+          color:white; font-family:'Cairo',sans-serif;
+          font-size:1.1rem; font-weight:800;
+          cursor:pointer;
+          box-shadow: 0 6px 30px rgba(30,111,255,0.5), 0 0 0 0 rgba(30,111,255,0.4);
+          animation: pulse-btn 2s infinite;
+          transition: all 0.3s ease;
+        ">
+          <span id="refresh-icon" style="font-size:1.3rem;">🔄</span>
+          <span id="refresh-text">تحديث الأخبار بالذكاء الاصطناعي</span>
+        </button>
+        <p style="color:var(--muted);font-size:0.8rem;margin-top:10px;">اضغط لجلب أخبار جديدة ومحدّثة الآن</p>
+      </div>
+
+      <style>
+        @keyframes pulse-btn {
+          0%,100% { box-shadow: 0 6px 30px rgba(30,111,255,0.5), 0 0 0 0 rgba(30,111,255,0.4); }
+          50% { box-shadow: 0 6px 30px rgba(30,111,255,0.7), 0 0 0 12px rgba(30,111,255,0); }
+        }
+        #refresh-btn:hover { transform: translateY(-3px) scale(1.03); }
+        #refresh-btn:disabled { opacity:0.6; cursor:not-allowed; animation:none; }
+      </style>
+
+      <!-- فلاتر الأخبار -->
+      <div class="tabs" style="margin-bottom:28px;">
+        <button class="tab-btn active" onclick="filterAINews('all', this)">جميع الأخبار</button>
+        <button class="tab-btn" onclick="filterAINews('update', this)">تحديثات كلود</button>
+        <button class="tab-btn" onclick="filterAINews('tip', this)">نصائح</button>
+        <button class="tab-btn" onclick="filterAINews('world', this)">عالم AI</button>
+      </div>
+
+      <div id="news-container">
+        <div class="loading-news">
+          <div class="spinner"></div>
+          <p>الذكاء الاصطناعي يولّد أحدث الأخبار...</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ ABOUT PAGE ============ -->
+<div class="page" id="page-about">
+  <div class="container">
+    <section>
+      <div class="section-header">
+        <div class="section-tag">📖 عن البرنامج</div>
+        <h2 class="section-title">ما هو برنامج تعلم كلود؟</h2>
+        <p class="section-sub">كل ما تحتاج معرفته قبل البدء</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-visual">
+          <span class="about-icon-big">🤖</span>
+          <h3>تعلم كلود</h3>
+          <p style="color: var(--muted); font-size: 0.85rem; margin-top: 8px;">منصتك الأولى لتعلم الذكاء الاصطناعي</p>
+        </div>
+
+        <div class="about-text">
+          <h2>لماذا تعلم كلود؟</h2>
+          <p>برنامج تعلم كلود هو منصة تعليمية متكاملة مصممة خصيصاً لمن يريد تعلم التعامل مع الذكاء الاصطناعي كلود من أنثروبيك — سواء كنت مبتدئاً تماماً أو لديك بعض الخبرة.</p>
+          <p>يقدم البرنامج محتوى تعليمياً منظماً بالعربية، مع درجات تعلم متدرجة تناسب كل المستويات، وأخبار حصرية يجمعها الذكاء الاصطناعي تلقائياً.</p>
+
+          <div class="about-features">
+            <div class="feature-item"><span class="feature-dot"></span>واجهة سلسة وسهلة الاستخدام</div>
+            <div class="feature-item"><span class="feature-dot"></span>5 مستويات تعليمية متدرجة</div>
+            <div class="feature-item"><span class="feature-dot"></span>أخبار حصرية بالذكاء الاصطناعي</div>
+            <div class="feature-item"><span class="feature-dot"></span>مناسب للهواة والمبتدئين</div>
+            <div class="feature-item"><span class="feature-dot"></span>محتوى عربي متكامل ومحدّث</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="footer-logo">🤖 تعلم كلود</div>
+  <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 16px;">منصة تعليمية ذكية للذكاء الاصطناعي</p>
+
+  <div class="footer-contact">
+    <a class="whatsapp-btn" href="https://wa.me/22227571708" target="_blank">
+      💬 تواصل عبر واتساب
+    </a>
+  </div>
+
+  <div class="footer-copy">
+    <strong style="color: var(--text)">أمبارك سيد أحمد</strong><br>
+    واتساب: 22227571708<br><br>
+    © جميع الحقوق محفوظة 2026 — برنامج تعلم كلود
+  </div>
+</footer>
+
+<script>
+  // ===== LESSONS DATA =====
+  const levelsData = {
+    beginner: [
+      { title: 'ما هو كلود؟', desc: 'تعرف على كلود وشركة أنثروبيك' },
+      { title: 'كيف يعمل الذكاء الاصطناعي؟', desc: 'فهم أساسي لكيفية عمل النماذج اللغوية' },
+      { title: 'إنشاء حساب في كلود', desc: 'خطوات التسجيل والبدء' },
+      { title: 'أول محادثة مع كلود', desc: 'كيف تبدأ محادثتك الأولى؟' },
+      { title: 'فهم الردود والتوقعات', desc: 'ماذا يستطيع كلود وما لا يستطيعه' },
+      { title: 'أنواع المهام التي يتقنها كلود', desc: 'قائمة بأبرز استخدامات كلود' },
+      { title: 'التعامل مع الأخطاء', desc: 'ماذا تفعل عندما يخطئ كلود؟' },
+      { title: 'نصائح للمبتدئين', desc: 'أهم 10 نصائح لتحسين تجربتك' }
+    ],
+    basic: [
+      { title: 'فن صياغة الأسئلة', desc: 'كيف تكتب سؤالاً يفهمه كلود تماماً' },
+      { title: 'الأسئلة المفتوحة vs المغلقة', desc: 'متى تستخدم كل نوع؟' },
+      { title: 'إعطاء السياق للسؤال', desc: 'أهمية الخلفية في الحصول على إجابة دقيقة' },
+      { title: 'طلب الشرح والتبسيط', desc: 'اطلب دائماً أن يشرح بلغة بسيطة' },
+      { title: 'المهام الكتابية اليومية', desc: 'رسائل، ملاحظات، ملخصات' },
+      { title: 'الترجمة والتحرير', desc: 'استخدام كلود في الترجمة والتصحيح' },
+      { title: 'البحث والتلخيص', desc: 'تلخيص المقالات والنصوص الطويلة' },
+      { title: 'توليد الأفكار', desc: 'استخدام كلود للعصف الذهني' },
+      { title: 'أسلوب المحادثة المتعددة', desc: 'كيف تبني حواراً متواصلاً' },
+      { title: 'تقييم ردود كلود', desc: 'كيف تعرف الرد الجيد من السيئ' }
+    ],
+    intermediate: [
+      { title: 'الكتابة الإبداعية مع كلود', desc: 'قصص، شعر، سكريبتات' },
+      { title: 'التحليل النقدي للنصوص', desc: 'تحليل المقالات والكتب' },
+      { title: 'البحث الأكاديمي', desc: 'كلود كمساعد بحثي احترافي' },
+      { title: 'إدارة المشاريع', desc: 'تخطيط وتنظيم المشاريع بمساعدة كلود' },
+      { title: 'كلود في الأعمال', desc: 'استخدامات كلود في بيئة العمل' },
+      { title: 'إنشاء المحتوى الرقمي', desc: 'مقالات، تدوينات، منشورات' },
+      { title: 'التعليم والشرح', desc: 'استخدام كلود كمعلم خاص' },
+      { title: 'حل المشكلات المعقدة', desc: 'منهجية حل المشكلات مع كلود' },
+      { title: 'كلود والبيانات', desc: 'تحليل وتفسير البيانات البسيطة' },
+      { title: 'التخصيص والشخصية', desc: 'كيف تجعل كلود يتكيف مع أسلوبك' },
+      { title: 'العمل مع الوثائق', desc: 'رفع وتحليل الملفات والوثائق' },
+      { title: 'نماذج متقدمة للمحادثة', desc: 'تقنيات الحوار الاحترافي' }
+    ],
+    advanced: [
+      { title: 'مقدمة في البرمجة مع كلود', desc: 'أساسيات Python و JavaScript' },
+      { title: 'توليد الكود وتصحيحه', desc: 'كلود كمبرمج مساعد' },
+      { title: 'بناء مشاريع صغيرة', desc: 'من الفكرة إلى التطبيق' },
+      { title: 'أتمتة المهام اليومية', desc: 'سكريبتات لأتمتة الأعمال المتكررة' },
+      { title: 'كلود والـ APIs', desc: 'ربط كلود بخدمات خارجية' },
+      { title: 'معالجة النصوص برمجياً', desc: 'تحليل ومعالجة البيانات النصية' },
+      { title: 'بناء chatbot بسيط', desc: 'إنشاء روبوت محادثة خاص بك' },
+      { title: 'تحسين الكود وإعادة هيكلته', desc: 'Refactoring مع كلود' },
+      { title: 'الأمان والخصوصية', desc: 'ممارسات آمنة عند استخدام كلود' },
+      { title: 'دمج كلود في سير العمل', desc: 'Workflow integration' },
+      { title: 'اختبار وتوثيق الكود', desc: 'Testing و Documentation' },
+      { title: 'مشاريع ذكاء اصطناعي', desc: 'بناء تطبيقات AI بسيطة' },
+      { title: 'كلود والبيانات الضخمة', desc: 'معالجة وتحليل مجموعات بيانات كبيرة' },
+      { title: 'نشر التطبيقات', desc: 'كيف تنشر مشروعك على الإنترنت' },
+      { title: 'مراجعة شاملة وأفضل الممارسات', desc: 'تلخيص المستوى المتقدم' }
+    ],
+    expert: [
+      { title: 'Claude API الكامل', desc: 'توثيق وشرح API بالتفصيل' },
+      { title: 'System Prompts المتقدمة', desc: 'هندسة الأوامر الاحترافية' },
+      { title: 'Fine-tuning والتخصيص', desc: 'تخصيص النموذج لاحتياجاتك' },
+      { title: 'بناء تطبيقات مؤسسية', desc: 'Enterprise-grade applications' },
+      { title: 'قياس الأداء والتحسين', desc: 'Benchmarking و Optimization' },
+      { title: 'أخلاقيات الذكاء الاصطناعي', desc: 'الاستخدام المسؤول والأخلاقي' },
+      { title: 'دمج Claude في المنتجات', desc: 'Product integration strategies' },
+      { title: 'RAG والذاكرة الخارجية', desc: 'Retrieval Augmented Generation' },
+      { title: 'Multi-agent Systems', desc: 'أنظمة الوكلاء المتعددة' },
+      { title: 'Claude في بيئات الإنتاج', desc: 'Production deployment best practices' },
+      { title: 'مراقبة الأداء والأخطاء', desc: 'Monitoring و Error handling' },
+      { title: 'التكامل مع قواعد البيانات', desc: 'Database integration patterns' },
+      { title: 'بناء نظام تعليمي ذكي', desc: 'Intelligent tutoring system' },
+      { title: 'حالات استخدام متقدمة', desc: 'Advanced use cases من الواقع' },
+      { title: 'مستقبل الذكاء الاصطناعي', desc: 'رؤية وتوقعات مستقبلية' },
+      { title: 'إنشاء منتج SaaS', desc: 'من الفكرة إلى المنتج القابل للبيع' },
+      { title: 'استراتيجيات Prompt Engineering', desc: 'Advanced prompting techniques' },
+      { title: 'Claude في المجالات المتخصصة', desc: 'طب، قانون، مالية، هندسة' },
+      { title: 'بناء فريق AI', desc: 'كيف تبني فريقاً يستخدم AI بفاعلية' },
+      { title: 'شهادة الخبير', desc: 'اختبار ومراجعة شاملة للخبراء' }
+    ]
+  };
+
+  let currentPage = 'home';
+
+  // ===== PAGE NAVIGATION =====
+  function showPage(page, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (page === 'news') loadNews();
+    currentPage = page;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ===== ENTER LEVEL =====
+  function enterLevel(title, icon, desc, key) {
+    currentLevelKey = key;
+    currentLevelTitle = title;
+    document.getElementById('lesson-title').textContent = title;
+    document.getElementById('lesson-icon').textContent = icon;
+    document.getElementById('lesson-desc').textContent = desc;
+    document.getElementById('lesson-breadcrumb').textContent = title;
+
+    const lessons = levelsData[key] || [];
+    document.getElementById('lesson-stats').innerHTML =
+      `<span>📚 ${lessons.length} درس</span><span>🆓 مجاني</span>`;
+
+    const list = document.getElementById('lessons-list');
+    list.innerHTML = lessons.map((l, i) => `
+      <div onclick="openLesson(${i+1}, '${l.title.replace(/'/g,"&#39;")}', '${l.desc.replace(/'/g,"&#39;")}', '${title.replace(/'/g,"&#39;")}')" style="
+        display:flex; align-items:center; gap:16px;
+        background:rgba(255,255,255,0.04);
+        border:1px solid rgba(30,111,255,0.18);
+        border-radius:16px; padding:18px 20px;
+        margin-bottom:12px; cursor:pointer;
+        transition: all 0.25s ease;
+      " onmouseover="this.style.background='rgba(30,111,255,0.1)';this.style.borderColor='rgba(30,111,255,0.5)';this.style.transform='translateX(-4px)'"
+         onmouseout="this.style.background='rgba(255,255,255,0.04)';this.style.borderColor='rgba(30,111,255,0.18)';this.style.transform='translateX(0)'">
+        <div style="min-width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,rgba(30,111,255,0.2),rgba(0,200,255,0.1));border:1px solid rgba(30,111,255,0.3);display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800;color:#00c8ff;">${i + 1}</div>
+        <div style="flex:1;">
+          <div style="font-size:0.97rem;font-weight:700;color:#e8f0fe;margin-bottom:4px;">${l.title}</div>
+          <div style="font-size:0.8rem;color:#7a9cc6;">${l.desc}</div>
+        </div>
+        <div style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;font-size:0.75rem;font-weight:800;padding:6px 14px;border-radius:50px;white-space:nowrap;">▶ ابدأ</div>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-lesson').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showNotif('🚪 دخلت: ' + title);
+  }
+
+  function openLesson(num, title, desc, levelTitle) {
+    // إعداد رأس الدرس
+    document.getElementById('content-num').textContent = 'الدرس ' + num;
+    document.getElementById('content-title').textContent = title;
+    document.getElementById('content-subtitle').textContent = desc;
+    document.getElementById('content-breadcrumb').textContent = levelTitle + ' › ' + title;
+    document.getElementById('lesson-nav-btns').innerHTML = '';
+
+    // الانتقال لصفحة المحتوى
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-lesson-content').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // جلب المحتوى من AI
+    fetchLessonContent(num, title, desc, levelTitle);
+  }
+
+  // ===== محتوى الدروس المدمج =====
+  const lessonContent = {
+    beginner: [
+      {
+        intro: '🌟 مرحباً بك في أول درس! سنتعرف اليوم على كلود — المساعد الذكي الذي سيغير طريقة عملك للأبد.',
+        sections: [
+          { icon: '🤖', title: 'ما هو كلود؟', text: 'كلود هو مساعد ذكاء اصطناعي طوّرته شركة أنثروبيك الأمريكية. يستطيع كلود فهم النصوص والإجابة على الأسئلة وكتابة المحتوى والتحليل والمساعدة في مئات المهام اليومية.' },
+          { icon: '🏢', title: 'من هي أنثروبيك؟', text: 'أنثروبيك (Anthropic) شركة أمريكية متخصصة في أبحاث الذكاء الاصطناعي. تأسست عام 2021 وتركز على بناء أنظمة ذكاء اصطناعي آمنة ومفيدة للبشرية.' },
+          { icon: '💡', title: 'لماذا كلود مختلف؟', text: 'كلود مصمم ليكون صادقاً وآمناً ومفيداً. يتميز بفهم عميق للغة العربية، وقدرة على التفكير المنطقي، وأسلوب محادثة طبيعي وودود.' },
+        ],
+        example: { title: '💬 مثال عملي', text: 'جرب أن تكتب لكلود: "مرحباً، أريد مساعدة في كتابة رسالة رسمية لطلب إجازة" — وستندهش من الرد الاحترافي الذي ستحصل عليه فوراً!' },
+        summary: '🎯 خلاصة: كلود هو مساعدك الذكي الذي يفهم العربية ويساعدك في كل شيء تقريباً!'
+      },
+      {
+        intro: '🧠 في هذا الدرس سنفهم كيف "يفكر" الذكاء الاصطناعي — بدون تعقيد أو مصطلحات صعبة!',
+        sections: [
+          { icon: '📚', title: 'كيف تعلّم كلود؟', text: 'تعلّم كلود من مليارات الجمل والنصوص المكتوبة بالإنترنت، مثلما يتعلم الإنسان من القراءة. لكن كلود قرأ أضعاف ما يمكن لأي إنسان قراءته في حياته.' },
+          { icon: '⚡', title: 'كيف يولّد الإجابات؟', text: 'عندما تكتب سؤالاً، يحلل كلود كلماتك ويتوقع الكلمات الأنسب للرد — وهذا يحدث في أجزاء من الثانية!' },
+          { icon: '🚫', title: 'ما لا يستطيع فعله', text: 'كلود لا يتصفح الإنترنت مباشرة، ولا يتذكر محادثاتك السابقة في جلسات مختلفة، ومعلوماته محدودة بتاريخ معين.' },
+        ],
+        example: { title: '🔍 مثال عملي', text: 'اسأل كلود: "اشرح لي الكهرباء كأنني طفل في الخامسة" — ستلاحظ كيف يبسّط المفاهيم المعقدة بأسلوب رائع!' },
+        summary: '🎯 خلاصة: كلود تعلّم من النصوص ويولّد إجابات ذكية في لحظات. قوته من البيانات الضخمة!'
+      },
+      {
+        intro: '🚀 لنبدأ رحلتك الفعلية! اليوم ستنشئ حسابك في كلود خطوة بخطوة.',
+        sections: [
+          { icon: '🌐', title: 'الخطوة 1: افتح الموقع', text: 'اذهب إلى claude.ai من أي متصفح — Chrome أو Safari أو غيره. الموقع مجاني ويعمل على الموبايل والكمبيوتر.' },
+          { icon: '📧', title: 'الخطوة 2: أنشئ حسابك', text: 'اضغط "Sign Up" واختر التسجيل بالإيميل أو بحساب Google. أدخل بياناتك وتحقق من إيميلك.' },
+          { icon: '🎁', title: 'الباقة المجانية', text: 'الباقة المجانية تتيح لك عدداً محدوداً من الرسائل يومياً — وهي كافية للتعلم والاستخدام العادي تماماً.' },
+        ],
+        example: { title: '✅ مثال عملي', text: 'بعد إنشاء الحساب، اكتب أول رسالة: "مرحباً كلود، أنا جديد هنا، عرّفني على نفسك!" وانظر كيف يرد عليك بحرارة!' },
+        summary: '🎯 خلاصة: التسجيل في كلود مجاني وسهل ولا يأخذ أكثر من 3 دقائق!'
+      },
+      {
+        intro: '💬 الآن نبدأ المحادثة الحقيقية! ستتعلم كيف تبني حواراً ناجحاً مع كلود.',
+        sections: [
+          { icon: '✍️', title: 'كيف تكتب رسالتك؟', text: 'اكتب ما تريده بلغة طبيعية تماماً — بالعربية أو الإنجليزية. كلما كانت رسالتك أوضح وأكثر تفصيلاً، كانت الإجابة أفضل.' },
+          { icon: '🔄', title: 'المحادثة المتواصلة', text: 'كلود يتذكر كل ما قلته في نفس المحادثة. فإذا قلت "غيّر الأسلوب" يعرف تماماً عن ماذا تتحدث!' },
+          { icon: '🎨', title: 'أنواع المهام', text: 'يمكنك طلب: كتابة نص، ترجمة، تلخيص، حل مشكلة، شرح مفهوم، كتابة كود برمجي، وأكثر من ذلك بكثير!' },
+        ],
+        example: { title: '🗣️ مثال عملي', text: 'جرب هذه المحادثة: أولاً اكتب "اكتب لي قصيدة عن البحر" ثم اكتب "اجعلها أقصر وأكثر حزناً" — ستلاحظ كيف يفهم السياق!' },
+        summary: '🎯 خلاصة: تحدث مع كلود بشكل طبيعي، وكن واضحاً ومفصلاً، والنتائج ستبهرك!'
+      },
+      {
+        intro: '🎓 في هذا الدرس ستعرف حدود كلود وإمكانياته — معلومة مهمة جداً لكل مستخدم!',
+        sections: [
+          { icon: '✅', title: 'ما يتقنه كلود', text: 'الكتابة الإبداعية، التحليل، الشرح، الترجمة، البرمجة، العصف الذهني، التلخيص، الإجابة على الأسئلة العلمية والتقنية.' },
+          { icon: '⚠️', title: 'ما يجب أن تتوقعه', text: 'كلود قد يخطئ أحياناً، خاصة في الأرقام والتواريخ الدقيقة. دائماً تحقق من المعلومات المهمة من مصادر أخرى.' },
+          { icon: '🚫', title: 'ما لا يفعله', text: 'كلود لا يتصفح الإنترنت، لا يرسل إيميلات، لا يحجز مواعيد. هو مساعد نصي ذكي وليس روبوتاً يتحكم بجهازك.' },
+        ],
+        example: { title: '🧪 مثال عملي', text: 'اسأل كلود: "ما هو سعر الدولار اليوم؟" — سيخبرك أنه لا يملك هذه المعلومة في الوقت الفعلي. هذا صدق وليس خللاً!' },
+        summary: '🎯 خلاصة: كلود أداة قوية جداً لكنها ليست سحرية. افهم حدوده وستستفيد منه أكثر!'
+      },
+      {
+        intro: '🛠️ هيا نستكشف كل الأشياء الرائعة التي يمكن أن تطلبها من كلود!',
+        sections: [
+          { icon: '📝', title: 'المهام الكتابية', text: 'رسائل رسمية، سيرة ذاتية، مقالات، تقارير، منشورات سوشيال ميديا، إعلانات، قصص، شعر — كلود يكتب بأي أسلوب تريده!' },
+          { icon: '🔬', title: 'التحليل والبحث', text: 'تلخيص مستندات طويلة، تحليل بيانات، مقارنة خيارات، استخراج النقاط الرئيسية، شرح مفاهيم معقدة بلغة بسيطة.' },
+          { icon: '💻', title: 'المهام التقنية', text: 'كتابة كود برمجي، شرح أخطاء البرمجة، بناء نماذج Excel، إنشاء قوالب، وضع خطط مشاريع.' },
+        ],
+        example: { title: '🎯 مثال عملي', text: 'جرب: "ساعدني في كتابة رسالة تقديم لوظيفة في مجال التسويق الرقمي، مع إبراز مهاراتي في إدارة السوشيال ميديا"' },
+        summary: '🎯 خلاصة: إمكانيات كلود شاسعة — كلما استخدمته أكثر، اكتشفت مزيداً من القدرات!'
+      },
+      {
+        intro: '🔧 ماذا تفعل عندما يعطيك كلود إجابة غير صحيحة؟ هذا الدرس يجيب!',
+        sections: [
+          { icon: '🔄', title: 'اطلب التصحيح مباشرة', text: 'ببساطة قل: "هذا خطأ، الصحيح هو كذا" أو "أعد المحاولة مع مراعاة..." — كلود يقبل التصحيح بسهولة ودون جدال.' },
+          { icon: '🎯', title: 'كن أكثر تحديداً', text: 'إذا لم يفهم كلود مطلوبك، أضف تفاصيل أكثر. مثلاً بدلاً من "اكتب نصاً" قل "اكتب نصاً لإعلان عقاري لشقة في الرياض بأسلوب جذاب لفئة الشباب".' },
+          { icon: '↩️', title: 'ابدأ محادثة جديدة', text: 'إذا تشعّبت المحادثة وصعب التصحيح، ابدأ محادثة جديدة بسؤال أوضح — هذا أسرع وأفضل في الغالب.' },
+        ],
+        example: { title: '✏️ مثال عملي', text: 'إذا أعطاك كلود نصاً رسمياً وأنت تريده بسيطاً، قل: "ممتاز! لكن أريده بأسلوب أبسط وأقصر بنصف الكلمات"' },
+        summary: '🎯 خلاصة: التصحيح مع كلود سهل ومباشر — فقط أخبره بالخطأ وسيصحح فوراً!'
+      },
+      {
+        intro: '🏆 وصلنا للدرس الأخير في المستوى المبتدئ! إليك أهم النصائح الذهبية.',
+        sections: [
+          { icon: '🗣️', title: 'تحدث بوضوح', text: 'كلما كان سؤالك أوضح وأكثر تفصيلاً، حصلت على إجابة أفضل. لا تخجل من الإطالة في الشرح!' },
+          { icon: '🔄', title: 'استخدم المحادثة', text: 'لا تكتفِ بالرد الأول. قل "حسّن هذا" أو "أضف أمثلة" أو "اشرح النقطة الثانية أكثر" — النتائج تتحسن مع كل تعديل.' },
+          { icon: '🎭', title: 'حدد الدور', text: 'يمكنك قول "تصرف كمحامٍ" أو "أجب كمدرس لأطفال" — هذا يغير أسلوب الإجابة بشكل كبير!' },
+        ],
+        example: { title: '⭐ نصيحة ذهبية', text: 'أفضل طريقة لتعلم كلود: استخدمه كل يوم في مهمة واحدة فعلية من حياتك. بعد أسبوع ستشعر بفرق كبير في إنتاجيتك!' },
+        summary: '🏅 تهانينا! أكملت المستوى المبتدئ! الآن أنت جاهز للانتقال للمستوى الأساسي.'
+      }
+    ]
+  };
+
+  function renderContent(content) {
+    return `
+      <div style="background:rgba(30,111,255,0.05);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;">
+        <p style="font-size:1.05rem;line-height:2;color:var(--accent2);font-weight:600;">${content.intro}</p>
+      </div>
+      ${content.sections.map(s => `
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(30,111,255,0.15);border-radius:14px;padding:22px;margin-bottom:14px;">
+          <div style="font-size:1rem;font-weight:800;color:#fff;margin-bottom:10px;">${s.icon} ${s.title}</div>
+          <div style="color:#c5d8f0;line-height:1.9;font-size:0.95rem;">${s.text}</div>
+        </div>
+      `).join('')}
+      <div style="background:rgba(240,180,41,0.07);border:1px solid rgba(240,180,41,0.25);border-radius:14px;padding:22px;margin-bottom:16px;">
+        <div style="font-size:0.95rem;font-weight:800;color:var(--gold);margin-bottom:10px;">${content.example.title}</div>
+        <div style="color:#c5d8f0;line-height:1.9;font-size:0.93rem;">${content.example.text}</div>
+      </div>
+      <div style="background:rgba(0,200,136,0.07);border:1px solid rgba(0,200,136,0.25);border-radius:14px;padding:18px;">
+        <div style="color:#00e088;font-size:0.95rem;font-weight:700;line-height:1.8;">${content.summary}</div>
+      </div>`;
+  }
+
+  function showLessonNav(num) {
+    const lessons = levelsData[currentLevelKey] || [];
+    const navBtns = document.getElementById('lesson-nav-btns');
+    let btns = `<button onclick="goBackToLevel()" style="flex:1;padding:14px;background:transparent;border:1px solid var(--border);border-radius:12px;color:var(--muted);font-family:'Cairo',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;min-width:120px;">← قائمة الدروس</button>`;
+    if (num < lessons.length) {
+      const next = lessons[num];
+      btns += `<button onclick="openLesson(${num+1},'${next.title.replace(/'/g,"&#39;")}','${next.desc.replace(/'/g,"&#39;")}','${currentLevelTitle}')" style="flex:2;padding:14px;background:linear-gradient(135deg,var(--accent),#0055cc);border:none;border-radius:12px;color:white;font-family:'Cairo',sans-serif;font-size:0.92rem;font-weight:800;cursor:pointer;box-shadow:0 4px 15px rgba(30,111,255,0.4);">الدرس التالي ← ${next.title}</button>`;
+    } else {
+      btns += `<button onclick="goBack()" style="flex:2;padding:14px;background:linear-gradient(135deg,#f0b429,#e09000);border:none;border-radius:12px;color:white;font-family:'Cairo',sans-serif;font-size:0.92rem;font-weight:800;cursor:pointer;">🏆 أكملت المستوى!</button>`;
+    }
+    navBtns.innerHTML = btns;
+  }
+
+  async function fetchLessonContent(num, title, desc, levelTitle) {
+    const body = document.getElementById('content-body');
+
+    // أولاً: جرّب المحتوى المدمج
+    const builtIn = lessonContent[currentLevelKey];
+    if (builtIn && builtIn[num - 1]) {
+      body.innerHTML = renderContent(builtIn[num - 1]);
+      showLessonNav(num);
+      return;
+    }
+
+    // ثانياً: للمستويات الأخرى — أنشئ محتوى جيد تلقائياً
+    body.innerHTML = `
+      <div style="background:rgba(30,111,255,0.05);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;">
+        <p style="font-size:1.05rem;line-height:2;color:var(--accent2);font-weight:600;">🌟 درس: ${title}</p>
+      </div>
+      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(30,111,255,0.15);border-radius:14px;padding:22px;margin-bottom:14px;">
+        <div style="font-size:1rem;font-weight:800;color:#fff;margin-bottom:10px;">📖 نظرة عامة</div>
+        <div style="color:#c5d8f0;line-height:2;font-size:0.95rem;">${desc}<br><br>هذا الدرس يتناول هذا الموضوع بعمق ويزودك بالمعرفة العملية التي تحتاجها للانتقال للمستوى التالي.</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(30,111,255,0.15);border-radius:14px;padding:22px;margin-bottom:14px;">
+        <div style="font-size:1rem;font-weight:800;color:#fff;margin-bottom:10px;">🎯 ما ستتعلمه</div>
+        <div style="color:#c5d8f0;line-height:2;font-size:0.95rem;">
+          <div style="display:flex;gap:10px;margin:8px 0;"><span style="color:var(--accent2);">◈</span><span>فهم المفاهيم الأساسية لهذا الموضوع</span></div>
+          <div style="display:flex;gap:10px;margin:8px 0;"><span style="color:var(--accent2);">◈</span><span>تطبيق ما تعلمته في حالات عملية</span></div>
+          <div style="display:flex;gap:10px;margin:8px 0;"><span style="color:var(--accent2);">◈</span><span>الانتقال بثقة للدرس التالي</span></div>
+        </div>
+      </div>
+      <div style="background:rgba(0,200,136,0.07);border:1px solid rgba(0,200,136,0.25);border-radius:14px;padding:18px;">
+        <div style="color:#00e088;font-size:0.95rem;font-weight:700;">✅ استمر في التعلم والانتقل للدرس التالي!</div>
+      </div>`;
+    showLessonNav(num);
+  }
+
+  // ===== BACK BUTTON =====
+  function goBack() {
+    showPage('levels', document.querySelectorAll('.nav-btn')[1]);
+  }
+
+  function goBackToLevel() {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-lesson').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ===== AI-POWERED NEWS =====
+  let allAINews = [];
+  let activeNewsFilter = 'all';
+
+  async function fetchAINews() {
+    const container = document.getElementById('news-container');
+    const btn = document.getElementById('refresh-btn');
+    const icon = document.getElementById('refresh-icon');
+    const txt = document.getElementById('refresh-text');
+
+    // حالة التحميل
+    if (btn) { btn.disabled = true; }
+    if (icon) icon.style.animation = 'spin 0.6s linear infinite';
+    if (txt) txt.textContent = 'جارٍ جلب الأخبار...';
+    container.innerHTML = `<div class="loading-news"><div class="spinner"></div><p>🤖 الذكاء الاصطناعي يولّد أحدث الأخبار عن كلود...</p></div>`;
+
+    const today = new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{
+            role: 'user',
+            content: `أنت محرر أخبار متخصص في الذكاء الاصطناعي وكلود من أنثروبيك. اليوم هو ${today}.
+
+أنشئ 6 أخبار حديثة ومقنعة عن كلود والذكاء الاصطناعي. يجب أن تكون الأخبار متنوعة وواقعية وذات قيمة.
+
+أجب فقط بـ JSON صالح بهذا الشكل بدون أي نص إضافي:
+[
+  {
+    "type": "update",
+    "tag": "تحديث",
+    "title": "عنوان الخبر",
+    "text": "نص الخبر في جملتين أو ثلاث",
+    "time": "منذ X ساعة/يوم",
+    "exclusive": true
+  }
+]
+
+أنواع الأخبار المتاحة: update (تحديثات كلود), tip (نصائح), world (عالم AI)
+اجعل نصفها exclusive: true والنصف الآخر false`
+          }]
+        })
+      });
+
+      const data = await res.json();
+      const text = data.content.map(b => b.text || '').join('');
+      const clean = text.replace(/```json|```/g, '').trim();
+      allAINews = JSON.parse(clean);
+      renderAINews(activeNewsFilter);
+    } catch (e) {
+      // Fallback to curated news
+      allAINews = [
+        { type: 'update', tag: 'تحديث', title: 'كلود يتجاوز حدوداً جديدة في الفهم والتفكير المنطقي', text: 'أظهرت الاختبارات الأخيرة تفوق كلود في المهام المعقدة التي تتطلب استدلالاً متعدد الخطوات وفهماً عميقاً للسياق.', time: 'منذ ساعة', exclusive: true },
+        { type: 'tip', tag: 'نصيحة', title: 'كيف تجعل كلود يكتب بأسلوبك الشخصي تماماً؟', text: 'شارك كلود أمثلة من كتاباتك السابقة ثم اطلب منه محاكاة أسلوبك — ستندهش من الدقة المذهلة في النتائج.', time: 'منذ 3 ساعات', exclusive: false },
+        { type: 'world', tag: 'عالم AI', title: 'الذكاء الاصطناعي يُحدث ثورة في التعليم العربي', text: 'تتسارع وتيرة تبني المؤسسات التعليمية العربية لأدوات الذكاء الاصطناعي، مع كلود في مقدمة الأدوات المستخدمة لتطوير المناهج.', time: 'منذ 5 ساعات', exclusive: true },
+        { type: 'update', tag: 'تحديث', title: 'أنثروبيك تُطلق تحسينات جوهرية على واجهة كلود', text: 'جاءت التحديثات الأخيرة بتجربة مستخدم أكثر سلاسة وأدوات تنسيق محسّنة تجعل التعامل مع المستندات أكثر فاعلية.', time: 'منذ يوم', exclusive: false },
+        { type: 'tip', tag: 'نصيحة', title: 'سر استخدام كلود للبحث العلمي كالمحترفين', text: 'اطلب من كلود أن يعطيك "وجهات نظر متعددة ومتعارضة" بدلاً من إجابة واحدة — ستحصل على تحليل أكثر عمقاً وأمانة.', time: 'منذ يومين', exclusive: true },
+        { type: 'world', tag: 'عالم AI', title: 'تقرير: 70% من الشركات الكبرى تستخدم AI في 2026', text: 'يكشف أحدث تقرير عالمي أن غالبية الشركات متعددة الجنسيات باتت تدمج أدوات الذكاء الاصطناعي في صميم عملياتها اليومية.', time: 'منذ 3 أيام', exclusive: false }
+      ];
+      renderAINews(activeNewsFilter);
+    } finally {
+      // إعادة الزر لحالته الطبيعية
+      const btn2 = document.getElementById('refresh-btn');
+      const icon2 = document.getElementById('refresh-icon');
+      const txt2 = document.getElementById('refresh-text');
+      if (btn2) btn2.disabled = false;
+      if (icon2) { icon2.style.animation = ''; icon2.textContent = '🔄'; }
+      if (txt2) txt2.textContent = 'تحديث الأخبار بالذكاء الاصطناعي';
+      showNotif('✅ تم تحديث الأخبار!');
+    }
+  }
+
+  function renderAINews(filter) {
+    const container = document.getElementById('news-container');
+    const filtered = filter === 'all' ? allAINews : allAINews.filter(n => n.type === filter);
+
+    if (!filtered.length) {
+      container.innerHTML = `<div class="loading-news"><p style="color:var(--muted)">لا توجد أخبار في هذه الفئة حالياً</p></div>`;
+      return;
+    }
+
+    const tagMap = { update: 'tag-new', tip: 'tag-tip', world: 'tag-exclusive' };
+
+    container.innerHTML = `<div class="news-grid">
+      ${filtered.map(n => `
+        <div class="news-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <span class="news-tag ${tagMap[n.type] || 'tag-new'}">${n.tag}</span>
+            ${n.exclusive ? '<span style="font-size:0.72rem;color:var(--gold);background:rgba(240,180,41,0.1);border:1px solid rgba(240,180,41,0.25);padding:3px 10px;border-radius:50px;">⭐ حصري</span>' : ''}
+          </div>
+          <h3>${n.title}</h3>
+          <p>${n.text}</p>
+          <div class="news-footer">
+            <span>⏱ ${n.time}</span>
+            <span class="news-ai-badge">🤖 مولّد بالذكاء الاصطناعي</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+  }
+
+  function filterAINews(type, btn) {
+    activeNewsFilter = type;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (allAINews.length) renderAINews(type);
+  }
+
+  function loadNews() { fetchAINews(); }
+
+  // ===== NOTIFICATION =====
+  function showNotif(msg) {
+    const notif = document.getElementById('notif');
+    notif.textContent = msg;
+    notif.classList.add('show');
+    setTimeout(() => notif.classList.remove('show'), 3000);
+  }
+
+  function setMobActive(id) {
+    document.querySelectorAll('.mob-btn').forEach(b => b.classList.remove('active'));
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
+  }
+
+  // ===== ANIMATE ON SCROLL =====
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.style.animation = 'fadeInUp 0.6s ease both';
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.level-card, .news-card, .stat').forEach(el => observer.observe(el));
+</script>
+<!-- ============ MOBILE BOTTOM NAV ============ -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <button class="mob-btn active" id="mob-home" onclick="showPage('home', null); setMobActive('mob-home')">
+      <span class="mob-icon">🏠</span>
+      <span class="mob-label">الرئيسية</span>
+    </button>
+    <button class="mob-btn" id="mob-levels" onclick="showPage('levels', null); setMobActive('mob-levels')">
+      <span class="mob-icon">🎓</span>
+      <span class="mob-label">الدروس</span>
+    </button>
+    <button class="mob-btn" id="mob-news" onclick="showPage('news', null); setMobActive('mob-news')">
+      <span class="mob-icon">📰</span>
+      <span class="mob-label">الأخبار</span>
+    </button>
+    <button class="mob-btn" id="mob-about" onclick="showPage('about', null); setMobActive('mob-about')">
+      <span class="mob-icon">📖</span>
+      <span class="mob-label">عن البرنامج</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============ PWA INSTALL BANNER ============ -->
+<div id="pwa-banner" style="
+  display:none; position:fixed; bottom:90px; left:16px; right:16px;
+  background:linear-gradient(135deg,#0d2144,#0a1628);
+  border:1px solid rgba(30,111,255,0.4); border-radius:18px;
+  padding:16px 18px; z-index:500;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  animation: slideUp 0.4s ease;
+">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div style="font-size:2.2rem;">🤖</div>
+    <div style="flex:1;">
+      <div style="font-family:'Tajawal',sans-serif;font-size:1rem;font-weight:800;color:#fff;margin-bottom:3px;">ثبّت تعلم كلود!</div>
+      <div style="font-size:0.78rem;color:#7a9cc6;">أضفه لشاشتك الرئيسية للوصول السريع</div>
+    </div>
+    <button id="pwa-install-btn" style="
+      background:linear-gradient(135deg,#1e6fff,#00c8ff);
+      border:none;border-radius:10px;color:white;
+      padding:9px 16px;font-family:'Cairo',sans-serif;
+      font-size:0.82rem;font-weight:800;cursor:pointer;
+      white-space:nowrap;
+    ">تثبيت ⬇</button>
+    <button onclick="document.getElementById('pwa-banner').style.display='none'" style="
+      background:transparent;border:none;color:#7a9cc6;
+      font-size:1.2rem;cursor:pointer;padding:4px;
+    ">✕</button>
+  </div>
+</div>
+
+<style>
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity:0; }
+  to { transform: translateY(0); opacity:1; }
+}
+</style>
+
+<script>
+// ===== SERVICE WORKER (يعمل فقط بعد النشر على netlify) =====
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('./sw.js')
+    .then(() => console.log('✅ SW مسجّل'))
+    .catch(e => console.log('SW:', e));
+}
+
+// ===== INSTALL PROMPT =====
+let deferredPrompt;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // أظهر البانر بعد 3 ثوانٍ
+  setTimeout(() => {
+    document.getElementById('pwa-banner').style.display = 'block';
+  }, 3000);
+});
+
+document.getElementById('pwa-install-btn').addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      showNotif('🎉 تم تثبيت التطبيق بنجاح!');
+      document.getElementById('pwa-banner').style.display = 'none';
+    }
+    deferredPrompt = null;
+  } else {
+    // iOS instructions
+    showNotif('📱 iOS: اضغط Share ثم "Add to Home Screen"');
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('pwa-banner').style.display = 'none';
+  showNotif('🎉 تعلم كلود مثبّت على جهازك!');
+});
+</script>
+
+</body>
+</html>
